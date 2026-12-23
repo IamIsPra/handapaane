@@ -1,4 +1,6 @@
 {
+const rootURL=new URL('.',document.currentScript.src);
+const songURL=id=>new URL('song/'+id+'/',rootURL).href;
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('handapane.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('handapane.'+k,JSON.stringify(v))}catch{}}};
 const I=(p,x='')=>`<svg class="${x}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -39,7 +41,7 @@ let seen=true;function shimmer(){}
 const stageRO=new ResizeObserver(paint),stageIO=new IntersectionObserver(e=>{seen=e[0].intersectionRatio>.25;dock()},{threshold:[0,.25,.6]});
 // ---- player
 const pb=(s,cls='',txt='')=>`<a class="${cls}" data-play="${s.i}" href="${yurl(s)}" target="_blank" rel="noopener" aria-label="${esc((s.v?t('play'):t('findyt'))+': '+s.t)}">${playing&&cur==s?IC.pause:IC.play}${txt}</a>`;
-function show(s,opt={}){if(!s)return;cur=s;if(!queue.includes(s.i)){queue.splice(pos+1,0,s.i);pos=queue.indexOf(s.i)}else pos=queue.indexOf(s.i);spec=sceneSpec(s.i,s.h);paint();draw();if(!opt.quiet){try{history.replaceState(null,'','#song-'+s.i)}catch{}}if(opt.play)play();$$('#list li').forEach(l=>l.classList.toggle('cur',+l.dataset.i==s.i))}
+function show(s,opt={}){if(!s)return;cur=s;if(!queue.includes(s.i)){queue.splice(pos+1,0,s.i);pos=queue.indexOf(s.i)}else pos=queue.indexOf(s.i);spec=sceneSpec(s.i,s.h);paint();draw();if(!opt.quiet){try{history.replaceState(null,'',songURL(s.i))}catch{}}if(opt.play)play();$$('#list li').forEach(l=>l.classList.toggle('cur',+l.dataset.i==s.i))}
 function draw(){const s=cur;if(!s)return;const big=s.s||s.t,h=$('#ntitle');h.textContent=big;h.className='big'+(s.s?' si':'')+(big.length>24?' long':'');$('#nsub').textContent=who(s);
  const f=[];if(s.ly)f.push(`Lyrics by ${s.ly}.`);if(s.co)f.push(`Music by ${s.co}.`);f.push(s.n?`The moon appears in ${plural(s.n,'line')} as ${s.w.slice(0,3).join(', ')}.`:`Its moon word is ${s.w[0]}.`);if(s.q)f.push(`${num(s.q)} views.`);if(L=='si')$('#nfact').textContent=(s.ly?`පද: ${s.ly}. `:'')+(s.co?`සංගීතය: ${s.co}. `:'')+`හඳ වචන: ${s.w.join(', ')}. `+(s.q?`නැරඹුම් ${num(s.q)}.`:'');else $('#nfact').textContent=f.join(' ');
  const on=saved.has(s.i);$('#nacts').innerHTML=`<button data-save="${s.i}" class="${on?'on':''}" aria-pressed="${on}">${IC.heart}${t(on?'saved':'save')}</button><button data-copy="${s.i}">${IC.link}${t('copy')}</button><button data-info="${s.i}">${IC.info}${t('det')}</button>`;
@@ -100,7 +102,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-play],[dat
  if(d.play){const x=s(d.play);if(x?.v&&/^http/.test(location.protocol)){e.preventDefault();DO.close();if(b.classList.contains('cv')||b.closest('dialog'))$('#top').scrollIntoView();toggle(x)}else if(x.v&&x!=cur)setTimeout(()=>show(x),60)}
  else if(d.do)DO[d.do]();else if(d.show){DO.close();show(s(d.show),{play:true});if(d.up||!seen)$('#top').scrollIntoView()}
  else if(d.save){const i=+d.save;saved.has(i)?saved.delete(i):saved.add(i);save();draw();const y=F.set=='saved';if(y)render(1);else{$$(`#list [data-save="${i}"]`).forEach(x=>{x.classList.toggle('on',saved.has(i));x.setAttribute('aria-pressed',saved.has(i))});$$('[data-v=saved]').forEach(x=>x.textContent=`${t('saved')} (${saved.size})`)}}
- else if(d.copy)copy(yurl(s(d.copy)));else if(d.info)info(s(d.info));else if(d.add){const i=+d.add;queue=queue.filter(x=>x!=i||x==cur.i);pos=queue.indexOf(cur.i);if(i!=cur.i)queue.splice(pos+1,0,i);draw();say(t('added'))}
+ else if(d.copy)copy(songURL(s(d.copy)));else if(d.info)info(s(d.info));else if(d.add){const i=+d.add;queue=queue.filter(x=>x!=i||x==cur.i);pos=queue.indexOf(cur.i);if(i!=cur.i)queue.splice(pos+1,0,i);draw();say(t('added'))}
  else if(d.rm){const i=+d.rm;if(queue.length>1){const w=i==cur.i;queue=queue.filter(x=>x!=i);if(w){pos%=queue.length;show(by.get(queue[pos]))}else pos=queue.indexOf(cur.i);draw();qdraw()}}
  else if(d.f!=null){const o=d.f?{th:'',set:'',[d.f]:F[d.f]==d.v?'':d.v}:{q:'',th:'',fam:null,a:'',set:''};if(!d.f)$('#q').value='';filter(o)}
  else if(d.th)filter({q:'',a:'',set:'',fam:null,th:d.th},1);else if(d.w){gloss(+d.w);$$('#cloud button').forEach(x=>x.setAttribute('aria-pressed',x==b))}else if(d.fam)filter({q:'',a:'',set:'',th:'',fam:+d.fam},1);else if(d.a)filter({q:'',set:'',th:'',fam:null,a:d.a},1)});
@@ -109,10 +111,10 @@ $('#more').addEventListener('click',()=>{shown+=60;render(1)});$('#findbtn').add
 $('#sl').addEventListener('click',()=>$('#strip').scrollBy({left:-460,behavior:'smooth'}));$('#sr').addEventListener('click',()=>$('#strip').scrollBy({left:460,behavior:'smooth'}));
 $('#bar').addEventListener('input',e=>{if(e.target.id=='sk'&&yt)yt.seekTo(e.target.value/1000*yt.getDuration(),true)});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('dialog[open]'))return;if(e.key=='/'){e.preventDefault();$('#findbtn').click()}else if(e.key=='n')step(1);else if(e.key=='p')step(-1)});
-const fromHash=()=>{const m=/^#song-(\d+)$/.exec(location.hash);return m&&by.get(+m[1])};addEventListener('hashchange',()=>{const s=fromHash();if(s&&s!=cur)show(s,{quiet:1})});
+const fromHash=()=>{const m=/^#song-(\d+)$/.exec(location.hash);const path=m||/\/song\/(\d+)\/$/.exec(location.pathname);return path&&by.get(+path[1])};addEventListener('hashchange',()=>{const s=fromHash();if(s&&s!=cur)show(s,{quiet:1})});
 // ---- start
 spec=sceneSpec(3,['full']);paint();stageRO.observe($('#stage'));if(!calm)requestAnimationFrame(shimmer);
-(async()=>{try{const r=await fetch("songs.json",{cache:"no-cache"});if(!r.ok)throw 0;S=await r.json()}catch{$('#nfact').textContent='ගීත පූරණය නොවීය. පිටුව නැවත පූරණය කරන්න.';return}
+(async()=>{try{const r=await fetch(new URL("songs.json",rootURL),{cache:"no-cache"});if(!r.ok)throw 0;S=await r.json()}catch{$('#nfact').textContent='ගීත පූරණය නොවීය. පිටුව නැවත පූරණය කරන්න.';return}
  S.forEach(s=>{by.set(s.i,s);s.key=norm([s.t,s.s,s.a,s.ly,s.co].filter(Boolean).join(' '))+' '+(s.w.map(norm).join(' '))});order=[...S].sort((a,b)=>(b.q||0)-(a.q||0));
  const eligible=S.filter(s=>s.v&&s.s&&s.m&&!s.k&&s.q>2e4&&s.a&&s.s.length<22);
  const pool=eligible.length?eligible:S.filter(s=>s.v);let q=[...pool];
