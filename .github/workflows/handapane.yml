@@ -1,0 +1,59 @@
+name: Handapane daily views
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 Sri Lanka
+  push:
+    paths:
+      - 'site/**'
+      - 'scripts/update_views.py'
+      - '.github/workflows/handapane.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: handapane-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ready: ${{ steps.views.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Refresh public YouTube statistics
+        id: views
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "::warning::Add YOUTUBE_API_KEY to repository Actions secrets and run the workflow again."
+            echo "Deployment skipped. Set YOUTUBE_API_KEY and enable GitHub Pages." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 scripts/update_views.py
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.views.outputs.ready == 'true'
+        with:
+          path: site
+          retention-days: 1
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish website
+        id: publish
+        uses: actions/deploy-pages@v4

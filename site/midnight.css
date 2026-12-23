@@ -1,0 +1,70 @@
+/* Handapane – Midnight Gold */
+:root{color-scheme:dark;--bg:#090e1c;--night:#060a14;--mist:#0e162a;--lift:#162139;--line:#29354b;--ink:#fff5df;--soft:#b4c2db;--sun:#eac187;--blue:var(--sun);--edge:#eac18745}
+::selection{background:var(--sun);color:var(--night)}
+body{line-height:1.65}
+body,h2,#now .big.si,.card strong,.tx b,#sg b{letter-spacing:normal}
+h2,#now .big.si,.card strong,.tx b,#sg b{line-height:1.38}
+h2,#now .big{font-family:var(--si);font-weight:800}
+#stage{background-color:#192a4b;color:var(--ink);height:auto;min-height:max(755px,100svh)}
+#stage:after{background:linear-gradient(180deg,#060b19e6,transparent 27%,transparent 45%,#090e1cf2 78%,var(--bg)),linear-gradient(90deg,#070c1af7,#0a1123ca 44%,#10183232 88%),radial-gradient(ellipse at 77% 38%,#789ddb52,transparent 54%)}
+nav{padding-block:15px;border-color:#dae6ff26}
+nav a.l{font-size:16px;font-weight:500}
+nav a.l:hover,nav .ic:hover,#now .acts :is(button,a):hover,.ic:hover,#list .ic:hover{color:var(--sun);background:#eac18712}
+#now{padding-block:clamp(38px,6vh,84px);max-width:68%}
+#now:before{content:'තෝරාගත් ගීතය';letter-spacing:normal;font:600 15px/1.6 Yaldevi,system-ui,sans-serif;margin-bottom:10px;color:var(--sun)}
+#now .sub{margin-top:4px;color:var(--ink)}
+#now .fact,.bar .t small,#dock .tx span,#gloss p,footer{color:var(--soft)}
+#now .acts{margin-top:12px}
+#moonbtn{top:36%;background:var(--sun);color:var(--night);box-shadow:0 0 0 9px #eac18720,0 0 0 10px var(--edge),0 10px 48px #04091880}
+#stage.playing #now:before{display:none}
+#next h3{font-weight:600}
+.nx span.im,.cv,.card{background-color:var(--lift)}
+.nx span.im{border:1px solid #ffffff1c;border-radius:12px}
+.nx:hover span.im,.card:hover,#sg button:hover{border-color:var(--sun)}
+.nx p{font-size:16px;color:var(--ink)}
+.nx:hover p,.tx:hover b,footer a,#cloud button[aria-pressed=true],#gloss .si,#ql [aria-current] b{color:var(--sun)}
+.bar,#dock{color:var(--ink);background:#121d33f5;border:1px solid #ffffff20;border-radius:18px;box-shadow:0 14px 38px #0307134d;backdrop-filter:blur(18px)}
+.bar{margin-block:20px 28px;padding:12px 18px}
+.bar .t{line-height:1.5}
+.bar a[data-play],#dock .play,.pill.go,.pill[aria-pressed=true],.card:hover i{background:var(--sun);color:var(--night)}
+.bar a[data-play]{margin-right:8px}
+#seek input{accent-color:var(--sun)}
+#disc{background:radial-gradient(circle at 38% 35%,#334768,#121d35 65%,#0b1021);box-shadow:0 0 90px #557fd428;max-width:520px}
+#moon,#singers{background:radial-gradient(ellipse at 75% 42%,#17213b80,transparent 63%)}
+#cards{grid-template-columns:repeat(12,1fr)}
+.card{grid-column:span 3;border:1px solid #ffffff24;border-radius:16px;background-color:#233457}
+.card:nth-child(n+5){grid-column:span 4}
+.card:before{background:linear-gradient(0deg,#050a17fa,#0a11248a 46%,#0a112419)}
+.card small{color:var(--sun);opacity:1}
+.card i{background:#090e1c99}
+#words,#songs,footer{border-top:1px solid var(--line)}
+#q,#tools select,#sg button,dialog,#gloss{background:#10192c;border:1px solid var(--line);border-radius:14px}
+#tools :is(input,select):focus,#gloss{border-color:var(--edge)}
+.pill{border:1px solid transparent;border-radius:24px}
+.pill:hover{border-color:var(--sun)}
+#list li.cur{border-color:var(--edge)}
+#cloud button{opacity:.7}
+#sg button{padding-block:22px}
+#sg svg{width:68px;height:68px}
+dialog::backdrop{background:#030612bf;backdrop-filter:blur(8px)}
+#toast,#tip{background:var(--ink);color:var(--night)}
+@media(max-width:820px){
+ #stage{min-height:100svh}
+ #stage:after{background:linear-gradient(#080e20cf,transparent 18%,#080e20da 34%,#090e1c 76%)}
+ #now{max-width:100%;padding:165px var(--g) 24px}
+ #moonbtn{left:50%;top:146px}
+ #now .acts{font-size:14px}
+ #now .acts button{padding-inline:9px}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cards .card{grid-column:span 1}
+ #cards .card:last-child{grid-column:span 2}
+ .bar{padding:10px 6px;gap:4px}
+ .bar a[data-play]{margin:0}
+ .bar .t{grid-column:1/-1;grid-row:1;padding:4px 10px;white-space:normal}
+ .bar .c:last-child{grid-column:3}
+ #seek{grid-row:2}
+ .bar .t small{display:inline}
+ #list li{gap:8px;grid-template-columns:50px minmax(0,1fr) auto}
+ #list .cv{width:50px;height:50px}
+ #tools select{padding:0 8px;font-size:14px}
+}
