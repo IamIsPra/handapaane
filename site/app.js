@@ -19,8 +19,8 @@ const FAM=[['ඉරහඳ','Sun and moon together'],['පුන්සඳ','The f
 const TH={light:['Moonlight','හඳ එළිය'],full:['Full moon','පුන්සඳ'],poya:['Poya nights','පෝය රෑ'],lady:['The moon as a face','සඳවත'],sun:['Sun and moon','ඉර හඳ'],kids:['Moon uncle, for children','හඳ මාමා'],half:['Half moon','අඩ සඳ']};
 const palms=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" fill="none" stroke-linecap="round"><path d="M0 0Q-3-60 12-108" stroke-width="7"/><path d="M12-108Q-20-130-44-94M12-108Q-14-146-50-126M12-108Q14-150-12-160M12-108Q36-150 56-138M12-108Q46-126 66-92M12-108Q34-104 40-66" stroke-width="8"/></g>`;
 const CARD=Object.fromEntries(Object.keys(TH).map(k=>[k,[]]));
-const photos={light:'Moonplains.jpg',full:'Moon Plains in Srilanka.jpg',poya:'Temple in Sri Lanka.jpg',lady:'Beautiful sri Lanka 01.jpg',sun:'Moon Plains Morning View.jpg',kids:'Beautiful sri Lanka 02.jpg',stone:'Moon Stone Ibbagala Viharaya.JPG',half:'PSX 20200121 211139.jpg'};
-const photo=(k,w=800)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(photos[k]||photos.full)}?width=${w}`;
+const photos=['light','full','poya','lady','sun','kids','half'];
+const photo=(k,w=800)=>new URL(`themes/${photos.includes(k)?k:'full'}-${w}.webp`,rootURL).href;
 const thumb=(s)=>s?.v&&/^[\w-]{11}$/.test(s.v)?`https://i.ytimg.com/vi/${s.v}/hqdefault.jpg`:photo(s?.h?.[0],400);
 const artwork=(s)=>`<img loading="lazy" decoding="async" alt="" src="${thumb(s)}" onerror="this.onerror=null;this.src='${photo(s?.h?.[0],400)}'">`;
 // ---- search text: Sinhala and loose English spellings meet in one form
@@ -36,7 +36,7 @@ const save=()=>store.set('saved',[...saved]),say=(m)=>{const e=$('#toast');e.tex
 const copy=async s=>{try{await navigator.clipboard.writeText(s);say(t('copied'))}catch{say(t('nocopy'))}};
 // ---- hero scene
 let spec=null,geo=null;const base=document.createElement('canvas'),sky=$('#sky');
-function paint(){const stage=$('#stage');stage.style.backgroundImage=`url("${photo(cur?.h?.[0]||'full',1920)}")`;}
+function paint(){const stage=$('#stage');stage.style.backgroundImage=`url("${photo(cur?.h?.[0]||'full',1248)}")`;}
 let seen=true;function shimmer(){}
 const stageRO=new ResizeObserver(paint),stageIO=new IntersectionObserver(e=>{seen=e[0].intersectionRatio>.25;dock()},{threshold:[0,.25,.6]});
 // ---- player
